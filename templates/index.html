@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetroGuard AI — Oil & Gas Predictive Maintenance</title>
+<meta name="description" content="Industrial-grade AI-powered predictive maintenance for oil and gas equipment">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<!-- SIDEBAR NAV -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛢️</div>
+    <div>
+      <h1 class="brand-name">PetroGuard</h1>
+      <span class="brand-sub">AI Maintenance</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </a>
+    <a class="nav-item" data-tab="predict-field" onclick="switchTab('predict-field')">
+      <span class="nav-icon">🔧</span><span>Field Sensor</span>
+    </a>
+    <a class="nav-item" data-tab="predict-iiot" onclick="switchTab('predict-iiot')">
+      <span class="nav-icon">⚙️</span><span>IIoT Machine</span>
+    </a>
+    <a class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+      <span class="nav-icon">📈</span><span>Analytics</span>
+    </a>
+    <a class="nav-item" data-tab="model-perf" onclick="switchTab('model-perf')">
+      <span class="nav-icon">🧠</span><span>Model Info</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="status-dot"></div>
+    <span>Models Online</span>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+<!-- ═══════ TAB: DASHBOARD ═══════ -->
+<section class="tab-content active" id="tab-dashboard">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Operations Dashboard</h2>
+      <p class="page-sub">Real-time predictive maintenance overview</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" onclick="loadBatchPredictions('field')">🔄 Refresh Field</button>
+      <button class="btn btn-outline" onclick="loadBatchPredictions('iiot')">🔄 Refresh IIoT</button>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi-card kpi-blue"><div class="kpi-icon">📡</div><div class="kpi-body"><span class="kpi-val" id="kpi-total-records">—</span><span class="kpi-label">Total Records</span></div></div>
+    <div class="kpi-card kpi-green"><div class="kpi-icon">✅</div><div class="kpi-body"><span class="kpi-val" id="kpi-normal">—</span><span class="kpi-label">Normal Operations</span></div></div>
+    <div class="kpi-card kpi-red"><div class="kpi-icon">⚠️</div><div class="kpi-body"><span class="kpi-val" id="kpi-failures">—</span><span class="kpi-label">Failures Detected</span></div></div>
+    <div class="kpi-card kpi-amber"><div class="kpi-icon">🎯</div><div class="kpi-body"><span class="kpi-val" id="kpi-accuracy">—</span><span class="kpi-label">Model Accuracy</span></div></div>
+    <div class="kpi-card kpi-purple"><div class="kpi-icon">📏</div><div class="kpi-body"><span class="kpi-val" id="kpi-f1">—</span><span class="kpi-label">F1 Score</span></div></div>
+    <div class="kpi-card kpi-teal"><div class="kpi-icon">📐</div><div class="kpi-body"><span class="kpi-val" id="kpi-auc">—</span><span class="kpi-label">ROC AUC</span></div></div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3 class="chart-title">Failure Probability Distribution</h3>
+      <div style="position: relative; height: 280px;"><canvas id="chartBatchProba"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Prediction vs Actual</h3>
+      <div style="position: relative; height: 280px;"><canvas id="chartPredVsActual"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3 class="chart-title">Feature Importance — Field Sensor</h3>
+      <div style="position: relative; height: 300px;"><canvas id="chartFeatField"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Feature Importance — IIoT Machine</h3>
+      <div style="position: relative; height: 300px;"><canvas id="chartFeatIIoT"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ TAB: FIELD SENSOR PREDICTION ═══════ -->
+<section class="tab-content" id="tab-predict-field">
+  <div class="page-header"><div><h2 class="page-title">Field Sensor Prediction</h2><p class="page-sub">Enter sensor readings to predict equipment failure</p></div></div>
+  <div class="predict-layout">
+    <div class="form-card">
+      <h3 class="form-title">Sensor Parameters</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Measurement Value</label><input type="number" id="fs-measurement" value="49.5" step="0.1"></div>
+        <div class="form-group"><label>Temperature (Temp_p)</label><input type="number" id="fs-temp" value="53.6" step="0.1"></div>
+        <div class="form-group"><label>Hour (0–23)</label><input type="number" id="fs-hour" value="8" min="0" max="23"></div>
+        <div class="form-group"><label>Day of Week (0–6)</label><input type="number" id="fs-dow" value="2" min="0" max="6"></div>
+        <div class="form-group"><label>Month (1–12)</label><input type="number" id="fs-month" value="1" min="1" max="12"></div>
+        <div class="form-group"><label>Operating State</label><select id="fs-opstate"><option>run</option><option>idle</option><option>stop</option><option>shutdown</option><option>startup</option></select></div>
+        <div class="form-group"><label>Component</label><select id="fs-component"><option>bearing_assembly</option><option>motor</option><option>pump_stage</option><option>VSD</option><option>intake</option><option>casing</option></select></div>
+        <div class="form-group"><label>Sensor Tag</label><select id="fs-sensor"><option>bearing_temp</option><option>vibration_radial</option><option>vibration_axial</option><option>motor_temp</option><option>current_draw</option><option>voltage</option><option>discharge_pressure</option><option>flow_rate</option><option>intake_pressure</option><option>casing_pressure</option></select></div>
+        <div class="form-group"><label>Unit</label><select id="fs-unit"><option>mm/s</option><option>degC</option><option>bar</option><option>A</option><option>V</option><option>m3/h</option><option>degF</option><option>psi</option></select></div>
+        <div class="form-group"><label>Operator Action</label><select id="fs-opaction"><option>alarm_acknowledged</option><option>field_reset</option><option>manual_restart</option><option>setpoint_adjusted</option><option>remote_shutdown</option><option>well_choke_adjusted</option><option>inspection_requested</option><option>bypass_enabled</option></select></div>
+        <div class="form-group"><label>Intervention</label><select id="fs-intervention"><option>operator dispatched</option><option>maintenance crew mobilized</option><option>SCADA override</option><option>production engineer review</option><option>local panel reset</option><option>no intervention</option></select></div>
+        <div class="form-group"><label>Location</label><select id="fs-location"><option>Booster Area</option><option>Cluster 3</option><option>Injection Corridor</option><option>Remote Pad West</option><option>Gathering Station 1</option><option>Wellsite North</option></select></div>
+        <div class="form-group"><label>Field</label><select id="fs-field"><option>North Delta</option><option>Sarybulak</option><option>Karatau</option><option>East Ridge</option></select></div>
+        <div class="form-group"><label>Pad</label><select id="fs-pad"><option>PAD-A</option><option>PAD-B</option><option>PAD-C</option><option>PAD-D</option><option>PAD-E</option><option>PAD-F</option></select></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="predictFieldSensor()">🔍 Run Prediction</button>
+    </div>
+    <div class="result-card" id="result-field">
+      <div class="result-placeholder"><span class="result-icon">🔧</span><p>Enter sensor parameters and click "Run Prediction"</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ TAB: IIoT MACHINE PREDICTION ═══════ -->
+<section class="tab-content" id="tab-predict-iiot">
+  <div class="page-header"><div><h2 class="page-title">IIoT Machine Prediction</h2><p class="page-sub">Enter machine telemetry data for failure prediction</p></div></div>
+  <div class="predict-layout">
+    <div class="form-card">
+      <h3 class="form-title">Machine Telemetry</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Temperature (°C)</label><input type="number" id="ii-temp" value="75.0" step="0.1"></div>
+        <div class="form-group"><label>Vibration (mm/s)</label><input type="number" id="ii-vib" value="0.50" step="0.01"></div>
+        <div class="form-group"><label>Pressure (bar)</label><input type="number" id="ii-press" value="30.0" step="0.1"></div>
+        <div class="form-group"><label>Humidity (%)</label><input type="number" id="ii-hum" value="40.0" step="0.1"></div>
+        <div class="form-group"><label>Rotation Speed (RPM)</label><input type="number" id="ii-rpm" value="1500" step="1"></div>
+        <div class="form-group"><label>Voltage (V)</label><input type="number" id="ii-volt" value="220" step="0.1"></div>
+        <div class="form-group"><label>Current (A)</label><input type="number" id="ii-curr" value="5.0" step="0.1"></div>
+        <div class="form-group"><label>Oil Level (%)</label><input type="number" id="ii-oil" value="70" step="0.1"></div>
+        <div class="form-group"><label>Load (%)</label><input type="number" id="ii-load" value="80" step="0.1"></div>
+        <div class="form-group"><label>Motor Temp (°C)</label><input type="number" id="ii-mtemp" value="60" step="0.1"></div>
+        <div class="form-group"><label>Gearbox Temp (°C)</label><input type="number" id="ii-gtemp" value="65" step="0.1"></div>
+        <div class="form-group"><label>Sound Level (dB)</label><input type="number" id="ii-sound" value="75" step="0.1"></div>
+        <div class="form-group"><label>Fan Speed (RPM)</label><input type="number" id="ii-fan" value="1200" step="1"></div>
+        <div class="form-group"><label>Reactive Power (kVAR)</label><input type="number" id="ii-rp" value="50" step="0.1"></div>
+        <div class="form-group"><label>Active Power (kW)</label><input type="number" id="ii-ap" value="100" step="0.1"></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="predictIIoT()">🔍 Run Prediction</button>
+    </div>
+    <div class="result-card" id="result-iiot">
+      <div class="result-placeholder"><span class="result-icon">⚙️</span><p>Enter machine telemetry and click "Run Prediction"</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ TAB: ANALYTICS ═══════ -->
+<section class="tab-content" id="tab-analytics">
+  <div class="page-header"><div><h2 class="page-title">Dataset Analytics</h2><p class="page-sub">Comprehensive data exploration and insights</p></div></div>
+  <div class="analytics-grid" id="analytics-grid"></div>
+</section>
+
+<!-- ═══════ TAB: MODEL INFO ═══════ -->
+<section class="tab-content" id="tab-model-perf">
+  <div class="page-header"><div><h2 class="page-title">Model Performance</h2><p class="page-sub">Training metrics and evaluation details</p></div></div>
+  <div class="model-grid" id="model-grid"></div>
+</section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

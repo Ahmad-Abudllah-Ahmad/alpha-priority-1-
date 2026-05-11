@@ -1,0 +1,136 @@
+{
+  "field_sensor_features": [
+    "measurement_value",
+    "operating_state",
+    "component_id",
+    "sensor_tag",
+    "unit",
+    "operator_action",
+    "intervention",
+    "location",
+    "field",
+    "pad",
+    "Temp_p",
+    "hour",
+    "day_of_week",
+    "month"
+  ],
+  "iiot_features": [
+    "temperature",
+    "vibration",
+    "pressure",
+    "humidity",
+    "rotation_speed",
+    "voltage",
+    "current",
+    "oil_level",
+    "load",
+    "motor_temperature",
+    "gearbox_temperature",
+    "sound_level",
+    "fan_speed",
+    "reactive_power",
+    "active_power",
+    "temp_vibration_ratio",
+    "power_factor",
+    "motor_gear_temp_diff",
+    "current_voltage_ratio",
+    "load_speed_ratio"
+  ],
+  "cat_cols_main": [
+    "component_id",
+    "sensor_tag",
+    "unit",
+    "operating_state",
+    "operator_action",
+    "intervention",
+    "location",
+    "field",
+    "pad"
+  ],
+  "label_encoder_classes": {
+    "component_id": [
+      "VSD",
+      "bearing_assembly",
+      "casing",
+      "intake",
+      "motor",
+      "pump_stage",
+      "unknown"
+    ],
+    "sensor_tag": [
+      "bearing_temp",
+      "casing_pressure",
+      "current_draw",
+      "discharge_pressure",
+      "flow_rate",
+      "intake_pressure",
+      "motor_temp",
+      "vibration_axial",
+      "vibration_radial",
+      "voltage"
+    ],
+    "unit": [
+      "A",
+      "V",
+      "bar",
+      "degC",
+      "degF",
+      "m3/h",
+      "mm/s",
+      "psi"
+    ],
+    "operating_state": [
+      "idle",
+      "run",
+      "shutdown",
+      "startup",
+      "stop"
+    ],
+    "operator_action": [
+      "alarm_acknowledged",
+      "bypass_enabled",
+      "field_reset",
+      "inspection_requested",
+      "manual_restart",
+      "remote_shutdown",
+      "setpoint_adjusted",
+      "unknown",
+      "well_choke_adjusted"
+    ],
+    "intervention": [
+      "SCADA override",
+      "local panel reset",
+      "maintenance crew mobilized",
+      "no intervention",
+      "operator dispatched",
+      "production engineer review",
+      "unknown"
+    ],
+    "location": [
+      "Booster Area",
+      "Cluster 3",
+      "Gathering Station 1",
+      "Injection Corridor",
+      "Remote Pad West",
+      "Wellsite North"
+    ],
+    "field": [
+      "East Ridge",
+      "Karatau",
+      "North Delta",
+      "Sarybulak"
+    ],
+    "pad": [
+      "PAD-A",
+      "PAD-B",
+      "PAD-C",
+      "PAD-D",
+      "PAD-E",
+      "PAD-F"
+    ]
+  },
+  "trained_at": "2026-05-06T12:36:48.074166",
+  "main_dataset_rows": 10000,
+  "iiot_dataset_rows": 1000
+}
