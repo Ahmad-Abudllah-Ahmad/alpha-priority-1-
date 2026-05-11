@@ -90,7 +90,7 @@ graph LR
 ### Diagram 7: Dashboard Data Flow
 ```mermaid
 graph TD
-    A[UI Javascript] -->|fetch()| B[Flask API]
+    A[UI Javascript] -->|HTTP fetch| B[Flask API]
     B -->|GET /api/stats| C[Dataset Stats JSON]
     B -->|GET /api/metrics| D[Model Metrics JSON]
     B -->|GET /api/predict/batch| E[Batch CSV Inference]
